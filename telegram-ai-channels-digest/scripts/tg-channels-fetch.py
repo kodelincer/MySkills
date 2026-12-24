@@ -90,6 +90,7 @@ async def main():
     out_stdout = []
     out_md = [f"# Telegram AI channels — {datetime.now(TEHRAN):%Y-%m-%d %H:%M} (Tehran)", ""]
     out_json = {}
+    linkonly = []
     missing = []
     total = 0
     new_seen = dict(seen)
@@ -120,6 +121,10 @@ async def main():
             txt = (m.text or "").strip()
             kind = media_kind(m)
             if not txt and kind == "text":
+                continue
+            if not txt and kind in ("video", "reel", "voice", "audio"):
+                # reels/videos/audio without text: NOT summarized — direct link only
+                linkonly.append(f"@{name} [{m.id}] {m.date.astimezone(TEHRAN):%Y-%m-%d %H:%M} | {kind} | views {getattr(m,'views',None)} | https://t.me/{name}/{m.id}")
                 continue
             items.append({
                 "id": m.id,
@@ -154,7 +159,8 @@ async def main():
 
     # persist new watermarks + full text even if empty (missing list is reported)
     json.dump(new_seen, open(SEEN_FILE, "w"), indent=1)
-    open(LATEST_MD, "w").write("\n".join(out_md))
+    open(os.path.join(HERE, "tg-channels-linkonly.txt"), "w").write("\n".join(linkonly))
+    open(LATEST_MD, "w").write("\n".join(out_md) + ("\n\n## Link-only media (video/audio without text — NOT summarized)\n" + "\n".join(linkonly) if linkonly else ""))
     json.dump(out_json, open(LATEST_JSON, "w"), ensure_ascii=False, indent=1)
 
     if missing:
@@ -166,6 +172,9 @@ async def main():
         return
     print(f"TOTAL_NEW {total} posts across {len(out_json)} channels "
           f"(full text: {LATEST_MD})")
+    if linkonly:
+        print(f"LINK_ONLY_MEDIA {len(linkonly)} video/audio posts without text — not summarized, "
+              f"links in {os.path.join(HERE, 'tg-channels-linkonly.txt')}; if Reza asks, give him the direct t.me link.")
     print("\n".join(out_stdout))
 
 
