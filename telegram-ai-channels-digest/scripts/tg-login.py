@@ -4,7 +4,7 @@
 Run in a normal Terminal:
     ~/.hermes/hermes-agent/venv/bin/python ~/.hermes/scripts/tg-login.py
 
-Asks for phone number (international format, e.g. +9891...), the login code
+Asks for phone number (international format, e.g. +98...), the login code
 Telegram sends to the app, and the 2FA password if set. Saves the session to
 ~/.hermes/scripts/tg-agent-user.session (chmod 600). Afterwards only the
 read-only fetch script uses it; no password is stored.
