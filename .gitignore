@@ -5,3 +5,6 @@
 
 !/movie-downloader/
 !/movie-downloader/**
+
+!/telegram-ai-channels-digest/
+!/telegram-ai-channels-digest/**
